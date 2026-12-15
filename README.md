@@ -6,7 +6,16 @@ Dvir Ross
 
 Reproduction code for a study of how the choice of null model affects tests of five menstrual cycle patterns motivated by Jewish halachic rules (*vesset*). The analysis compares pooled and within-woman permutations in the Marquette and Utah cohorts.
 
-This source-only distribution builds the Marquette analysis and Utah replication from the original deposits. It includes no participant files, cached simulations, executed notebooks, manuscript files, or review documents. The MIT licence applies to the code. Obtain each dataset under its own terms and cite both deposits.
+This source-only distribution builds the Marquette analysis and Utah replication from the original deposits. It includes no participant files, cached simulations, executed notebooks, manuscript files, or review documents.
+
+## Code and data licences
+
+The [MIT License](LICENSE) applies to the code in this repository. The original archives distribute the datasets separately under their own terms.
+
+- [Marquette](https://epublications.marquette.edu/data_nfp/7/) (Fehring, 2012) is licensed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
+- [Utah](https://doi.org/10.7278/S50d-4gxs-s4hj) (Stanford and Najmabadi, 2023) is licensed under CC BY-NC.
+
+Follow the terms of each dataset and cite both original deposits when reproducing the analysis.
 
 ## Prepare the inputs
 
