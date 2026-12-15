@@ -14,6 +14,7 @@ authors:
     orcid: "https://orcid.org/0000-0001-8217-3359"
 version: "1.0.0"
 license: MIT
+doi: "10.5281/zenodo.25255224"
 repository-code: "https://github.com/dvirross/null-model-choice-clustered-sequences"
 abstract: >-
   Python scripts reproduce the analysis of five rule-defined patterns in
