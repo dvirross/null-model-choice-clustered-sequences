@@ -4,13 +4,11 @@ cd "$(dirname "$0")"
 export MPLBACKEND=Agg
 mkdir -p results notebooks external_replication/{results,notebooks}
 case ${1:-full} in
-  prepare|full) ;;
-  *) echo 'Usage: bash run_all.sh [prepare|full]' >&2; exit 2 ;;
+  fetch|prepare|full) ;;
+  *) echo 'Usage: bash run_all.sh [fetch|prepare|full]' >&2; exit 2 ;;
 esac
-sha256sum -c <<'HASH'
-9fa76583129db58af44adb21a0612217b207120fb61d478fb343a61291732a89  data/RawData.csv
-ad67a3eed731a038d6502a1eb42a9dcddf8f6c69a607a61b85f3798198043dac  external_replication/data/raw/CrMcyclelength_share.csv
-HASH
+python scripts/fetch_inputs.py
+if [[ ${1:-full} == fetch ]]; then exit 0; fi
 python scripts/filter_raw.py data/RawData.csv data/FilteredData.csv
 python external_replication/scripts/prepare_utah.py
 sha256sum -c <<'HASH'

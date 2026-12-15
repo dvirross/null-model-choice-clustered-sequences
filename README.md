@@ -16,13 +16,25 @@ Use a Linux environment with Bash, sha256sum and Python 3.13. The numerical depe
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-mkdir -p data external_replication/data/raw
+bash run_all.sh prepare
 ```
 
-1. Download Fehring (2012), [Menstrual Cycle Data](https://epublications.marquette.edu/data_nfp/7/) from Marquette University. Save the original CSV as `data/RawData.csv`.
-2. Download Stanford and Najmabadi (2023), [Menstrual Cycles Length of Women in the USA and Canada, 1990–2013](https://doi.org/10.7278/S50d-4gxs-s4hj). Extract `CrMcyclelength_share.csv` to `external_replication/data/raw/`.
+The `prepare` and `full` commands fetch any missing source CSVs automatically. To test downloads alone, run `bash run_all.sh fetch` with Bash and Python. This step uses only the Python standard library.
 
-Run `bash run_all.sh prepare` to check both input hashes, prepare the cohorts, check the hashes of both processed files and compare the two implementations of the pattern counts. A hash mismatch can indicate a different release, encoding or line endings. Use the original bytes. The duplicate-record rule identifies the unique series with two successive copies of cycle numbers 1 through 8 in the pinned source. It keeps the second copy in the primary analysis. The sensitivity analysis also evaluates the first copy.
+For Marquette the script first requests the **Additional Files** CSV. If that request fails or returns a different checksum (including an HTML challenge page), it tries a [versioned copy from the author's dissertation repository](https://raw.githubusercontent.com/dvirross/PhD/1a6981220977ff50337351cc4c01899543707a00/datasets/RawData.csv). Both sources must match the same SHA-256 digest. For Utah the script requests the CSV from The Hive.
+
+The script checks each download before saving it. It reuses existing files without network access if their checksums match. If a local file differs, the script stops and leaves it untouched. Move that file aside to retry the download. Keep all data files local and observe the original data licences.
+
+### Manual or offline setup
+
+If outbound connections are restricted, obtain the files through a browser or copy previously verified originals into the indicated locations. Create the directories with `mkdir -p data external_replication/data/raw`.
+
+1. Marquette, Fehring (2012), [Menstrual Cycle Data](https://epublications.marquette.edu/data_nfp/7/). Under **Additional Files** choose `FedCycleData071012 (2).csv` instead of the main SPSS file. Save the CSV as `data/RawData.csv`. The versioned copy above is an alternative.
+2. Utah, Stanford and Najmabadi (2023), [Menstrual Cycles Length of Women in the USA and Canada, 1990–2013](https://doi.org/10.7278/S50d-4gxs-s4hj). Save [the cycle table](https://hive.utah.edu/records/3zhb1-48n69/files/CrMcyclelength_share.csv?download=1) as `external_replication/data/raw/CrMcyclelength_share.csv`.
+
+Keep the original bytes, including line endings and encoding. Opening and resaving a CSV in a spreadsheet program can change its checksum.
+
+Run `bash run_all.sh prepare` to check both input hashes, prepare the cohorts, check the hashes of both processed files and compare the two implementations of the pattern counts. The duplicate-record rule identifies the unique series with two successive copies of cycle numbers 1 through 8 in the pinned source. It keeps the second copy in the primary analysis. The sensitivity analysis also evaluates the first copy.
 
 ### File checksums
 
