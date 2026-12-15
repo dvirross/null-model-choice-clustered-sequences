@@ -1,0 +1,12 @@
+data/
+results/
+notebooks/
+paper/figures/*.png
+paper/figures/*.pdf
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+*.log
+*.zip
+*.csv
+*.npz
