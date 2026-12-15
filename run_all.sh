@@ -30,6 +30,7 @@ python external_replication/scripts/preprocessing_sensitivity.py
 python scripts/heterogeneity_benchmark.py
 python scripts/robustness_checks.py
 python scripts/per_woman_hw.py
+python scripts/per_woman_hw.py external_replication/data/sequences.csv external_replication/results/null_replicates.npz results/per_woman_hw_utah.json
 python scripts/directional_ordering.py
 python scripts/pairwise_hw.py
 python scripts/exact_means.py
@@ -37,6 +38,7 @@ python scripts/lag_autocorr.py
 python -I scripts/independent_check.py
 python scripts/strict_dilug.py
 python scripts/sample_descriptives.py
+python scripts/report_values.py
 python scripts/build_notebook.py
 python external_replication/scripts/build_replication_notebook.py
 (cd notebooks && jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 analysis.ipynb)

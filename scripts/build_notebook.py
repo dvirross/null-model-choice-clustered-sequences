@@ -549,13 +549,15 @@ SV = '../results/sim_validation.npz'
 if os.path.exists(SV):
     S = np.load(SV, allow_pickle=True)
     A, Bres, Cres = list(S['part_a']), list(S['part_b']), S['part_c'][0]
+    from decimal import Decimal, ROUND_HALF_UP
+    def size_rate(value):
+        return str(Decimal(str(value)).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP))
     print(f"Part A (B_ref={int(S['B_REF']):,}, fresh datasets={int(S['N_FRESH']):,}); nominal alpha = .05")
-    print(pd.DataFrame([dict(null='H_'+r['null'], **{f'marg_{l}': round(r['marg_rate'][j], 3) for j, l in enumerate(PATTERN_LABELS)},
-                              Holm_FWER=round(r['holm_fwer'], 3), joint_plugin=round(r['joint_plug_05'], 3), joint_split=round(r['joint_split_05'], 3),
-                              joint_plugin_01=round(r['joint_plug_01'], 4), joint_split_01=round(r['joint_split_01'], 4)) for r in A]).to_string(index=False))
+    print(pd.DataFrame([dict(null='H_'+r['null'], **{f'marg_{l}': size_rate(r['marg_rate'][j]) for j, l in enumerate(PATTERN_LABELS)},
+                              Holm_FWER=size_rate(r['holm_fwer']), joint_plugin=size_rate(r['joint_plug_05']), joint_split=size_rate(r['joint_split_05']),
+                              joint_plugin_01=size_rate(r['joint_plug_01']), joint_split_01=size_rate(r['joint_split_01'])) for r in A]).to_string(index=False))
     print(f"\nPart B (R={int(S['R_ALT'])} datasets per scenario, B_in={int(S['B_IN']):,}); power of H_W tests at alpha=.05")
     # Follow Table 5: round half up. Preserve near-unit rates below 1.
-    from decimal import Decimal, ROUND_HALF_UP
     def power_rate(value):
         exact = Decimal(str(value))
         shown = exact.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)

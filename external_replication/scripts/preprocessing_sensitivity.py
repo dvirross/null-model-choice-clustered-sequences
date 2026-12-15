@@ -22,7 +22,7 @@ sequences from the raw deposit with one decision changed, then runs the engine's
   split_cn_jump_too          also split at the one cycle_number jump with abutting dates (woman 517)
 
 Usage: python external_replication/scripts/preprocessing_sensitivity.py
--> external_replication/results/preprocessing_sensitivity.json (about 9 min)
+-> external_replication/results/preprocessing_sensitivity.json (about 12 min on the four-core audit machine)
 """
 import json, os, sys
 import numpy as np

@@ -6,7 +6,9 @@ Fixes:
   • Horizontal exclusion arrows end at visual LEFT boundary of exclusion box
 """
 
+import sys
 from pathlib import Path
+import pandas as pd
 
 import matplotlib
 matplotlib.use('Agg')
@@ -135,13 +137,30 @@ draw_main_box(ENR_CY, ENR_BH,
 
 v_arrow(ENR_VB, INCL_VT)
 
+# Derive the participant counts from the same filter used by the analysis.
+root = FIGDIR.parents[1]
+sys.path.insert(0, str(root / "scripts"))
+from filter_raw import MIN_CYCLES, filter_raw
+
+raw = pd.read_csv(root / "data/RawData.csv")
+flow = {}
+filtered = filter_raw(raw, verbose=False, flow=flow)
+pd.testing.assert_frame_equal(filtered, pd.read_csv(root / "data/FilteredData.csv"))
+lengths = raw.LengthofCycle
+assert not lengths.isna().any()
+n = filtered.groupby("ClientID").size()
+assert len(raw) == len(filtered) + sum(flow[k] for k in
+    ("removed_duplicate_cycles", "short_cycles", "repeated_rows"))
+
 # 4. Applied inclusion criteria
 draw_main_box(INCL_CY, INCL_BH,
-    'Archived file: 159 women, 1,665 cycles\n(all cycle lengths 18–54 days, none missing)')
+    f'Archived file: {raw.ClientID.nunique()} women, {len(raw):,} cycles\n(all cycle lengths {lengths.min()}–{lengths.max()} days, none missing)')
 
 # Exclusion 2
 draw_excl_box(EXCL2_Y, 0.90,
-    'Excluded:\n• 3 women with duplicated records (16 cycles)\n• 38 women with < 5 cycles (87 cycles)\n• 8 near-identical duplicate rows (1 woman)',
+    f"Excluded:\n• {flow['duplicate_women']} women with duplicated records ({flow['removed_duplicate_cycles']} cycles)\n"
+    f"• {flow['short_women']} women with < {MIN_CYCLES} cycles ({flow['short_cycles']} cycles)\n"
+    f"• {flow['repeated_rows']} near-identical duplicate rows (1 woman)",
     fontsize=8.5)
 h_excl_arrow(EXCL2_Y)
 
@@ -149,7 +168,7 @@ v_arrow(INCL_VB, ANA_VT)
 
 # 5. Analysed (final)
 draw_main_box(ANA_CY, ANA_BH,
-    'Analysed: N = 118 women\n1,554 cycles (mean 13.2, SD 6.1, range 5–45)',
+    f'Analysed: N = {len(n)} women\n{len(filtered):,} cycles (mean {n.mean():.1f}, SD {n.std():.1f}, range {n.min()}–{n.max()})',
     bold=True, fc=C_FF, ec=C_FE)
 
 v_arrow(ANA_VB, PAT_VT)

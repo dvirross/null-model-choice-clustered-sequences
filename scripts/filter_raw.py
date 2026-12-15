@@ -34,7 +34,7 @@ def duplicated_eight_cycle_id(raw):
     return matches[0]
 
 
-def filter_raw(raw: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:
+def filter_raw(raw: pd.DataFrame, verbose: bool = True, *, flow=None) -> pd.DataFrame:
     def log(msg):
         if verbose:
             print(msg)
@@ -67,6 +67,10 @@ def filter_raw(raw: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:
     assert not f.duplicated(["ClientID", "CycleNumber"]).any()
     for _, g in f.groupby("ClientID", sort=False):
         assert (g["CycleNumber"].to_numpy() == range(1, len(g) + 1)).all(), "non-contiguous"
+    if flow is not None:
+        flow.update(duplicate_women=len(dup_women), removed_duplicate_cycles=len(raw) - len(d),
+                    short_women=d.ClientID.nunique() - f.ClientID.nunique(),
+                    short_cycles=len(d) - len(f) - int(n_dup), repeated_rows=int(n_dup))
     return f
 
 

@@ -97,7 +97,7 @@ def main(raw_path=RAW):
             best = max(elig, key=len)          # first maximum = earliest run on ties
             seqs.append((int(wid_), best))
             first_year = int(g.loc[0, "start"].year)
-            era = "CMFS 1990-1997" if first_year <= 1997 else ("TTP 2003-2006" if first_year <= 2006 else "CEIBA 2009-2013")
+            era = "CMFS 1990-1996" if first_year <= 1996 else ("TTP 2003-2006" if first_year <= 2006 else "CEIBA 2009-2013")
             women_rows.append(dict(ClientID=int(wid_), age=int(g.loc[0, "age"]), first_cycle_year=first_year, cohort_era=era,
                                    n_records=int(len(g)), n_runs=len(runs), n_eligible_runs=len(elig), n_cycles_analysed=len(best)))
     log.update(gap_breaks=n_gap_breaks, gap_breaks_with_cycle_number_jump=n_gap_with_cn_jump,

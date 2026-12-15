@@ -36,6 +36,8 @@ Keep the original bytes, including line endings and encoding. Opening and resavi
 
 Run `bash run_all.sh prepare` to check both input hashes, prepare the cohorts, check the hashes of both processed files and compare the two implementations of the pattern counts. The duplicate-record rule identifies the unique series with two successive copies of cycle numbers 1 through 8 in the pinned source. It keeps the second copy in the primary analysis. The sensitivity analysis also evaluates the first copy.
 
+The Marquette checksum identifies the exact research copy used for the article. It is author-supplied. During the independent audit the Marquette server returned HTTP 403, so the archived copy could be checked against the expected digest but could not be compared with a fresh download from the university.
+
 ### File checksums
 
 The following SHA-256 digests identify the two source files and the two processed files used in the analysis.
@@ -49,7 +51,7 @@ The following SHA-256 digests identify the two source files and the two processe
 
 ## Rebuild the analyses
 
-Run `bash run_all.sh full` from this directory. It includes the preparation step, generates the permutation replicates before testing them, then runs the sensitivity analyses and creates the notebooks. Allow several hours for a full run. Keep generated files and participant-level results local.
+Run `bash run_all.sh full` from this directory. It includes the preparation step, generates the permutation replicates before testing them, then runs the sensitivity analyses and creates the notebooks. The independent Linux run on four cores took 2 h 10 min with three Utah workers. The longest steps were the Utah analysis (36 min), heterogeneity benchmark (22 min) and primary simulation validation (17 min). Runtime varies by machine. Keep generated files and participant-level results local.
 
 | Check | Marquette | Utah |
 |---|---|---|
@@ -60,6 +62,10 @@ Run `bash run_all.sh full` from this directory. It includes the preparation step
 | Within-woman joint distance | 2.97 | 1.22 |
 
 See `results/summary.json` and `external_replication/results/summary.json` for the joint tests. The generated notebooks are `notebooks/analysis.ipynb` and `external_replication/notebooks/replication.ipynb`. The figures are generated under `paper/figures/` and `external_replication/results/figures/`.
+
+## Additional reported values
+
+The workflow writes both per-woman summaries to `results/per_woman_hw.json` and `results/per_woman_hw_utah.json`. It derives Table S11 from unrounded replicate moments. The values, cohort contrasts, Utah descriptive checks, percentile bounds and exact binomial intervals are in `results/report_values.json`. The Utah notebook reads this file. For an existing run with both sets of replicates and the heterogeneity benchmark, run `python scripts/report_values.py` before rebuilding that notebook.
 
 ## Figure map
 
