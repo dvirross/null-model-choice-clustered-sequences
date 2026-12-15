@@ -8,6 +8,10 @@ Reproduction code for a study of how the choice of null model affects tests of f
 
 This source-only distribution builds the Marquette analysis and Utah replication from the original deposits. It includes no participant files, cached simulations, executed notebooks, manuscript files, or review documents.
 
+## Citation
+
+The version submitted to *Biometrical Journal* (release `v1.0-bj-submission`) is archived at Zenodo: [10.5281/zenodo.25255224](https://doi.org/10.5281/zenodo.25255224). Cite that version when you use the code; the concept DOI [10.5281/zenodo.25255223](https://doi.org/10.5281/zenodo.25255223) always resolves to the latest version.
+
 ## Code and data licences
 
 The [MIT License](LICENSE) applies to the code in this repository. The original archives distribute the datasets separately under their own terms.
