@@ -443,7 +443,7 @@ def block_k(c, seeds=(17, 101, 202, 303, 20261204), B=B_MAIN):
             r = runs[s][:, m, :].sum(1, dtype=np.int32).astype(float)
             pm = np.array([two_sided_p(r[:, j], o[j]) for j in range(5)])
             DM, pj, _, _ = mahalanobis_test(r, o)
-            per[str(s)] = dict(DM=r4(DM, 3), p_DM=r4(pj), min_holm=r4(holm_adjust(pm).min(), 3))
+            per[str(s)] = dict(DM=r4(DM, 3), p_DM=float(pj), min_holm=r4(holm_adjust(pm).min(), 3))
         pv = [v["p_DM"] for v in per.values()]
         strata[lab] = dict(n_women=int(m.sum()), per_seed=per, p_DM_range=[min(pv), max(pv)])
     res = {"mc_se_primary": mcse, "strata_by_seed": strata, "B": B, "seeds": list(seeds)}

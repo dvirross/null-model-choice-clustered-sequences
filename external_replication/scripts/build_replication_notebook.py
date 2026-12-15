@@ -230,9 +230,16 @@ for m in ['G', 'iid', 'W']:
     for lab, S in [('Fehring', ref), ('Utah', summ)]:
         tab.append(dict(Null='H_'+m, dataset=lab, **{f'z_{l}': S[m]['z'][j] for j, l in enumerate(PATTERN_LABELS)}, D_M=S[m]['DM'], p=S[m]['p_DM']))
 display(pd.DataFrame(tab).set_index(['Null', 'dataset']))
-for lab, S in [('Fehring', ref), ('Utah', summ)]:
-    o = np.array(S['observed'], float); mG, sG, mW = (np.array(S['G'][k]) for k in ('mean', 'sd', 'mean')); mW = np.array(S['W']['mean'])
-    print(f"{lab:8s} heterogeneity gap {np.round((mW-mG)/sG, 2)}  within-woman residual {np.round((o-mW)/sG, 2)}  z_G {np.round((o-mG)/sG, 2)}")
+report = json.load(open('../../results/report_values.json'))
+print("Table S11. Global standardised deviations from unrounded replicate moments")
+for cohort in ("Marquette", "Utah"):
+    print(cohort)
+    display(pd.DataFrame.from_dict(report[cohort]["S11"], orient="index").round(2))
+print("Exploratory contrasts in within-woman standardised departures")
+display(pd.DataFrame.from_dict(report["contrasts"], orient="index"))
+print("Utah descriptive checks", report["Utah"]["descriptives"])
+for cohort in ("Marquette", "Utah"):
+    print(cohort, {k: v for k, v in report[cohort].items() if k not in ("S11", "descriptives")})
 F.fig_comparison(ref, summ, FIG); display(Image(os.path.join(FIG, 'figE5_comparison_z.png')))
 display(Markdown(open(os.path.join(RES, 'comparison.md')).read()))
 """)

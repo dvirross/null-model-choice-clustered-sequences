@@ -311,7 +311,7 @@ def pairwise_rate_spearman(pw, n_i, Bp=50_000, seed=17):
         denom = np.sqrt((rxc**2).sum() * (ryc**2).sum())
         perms = np.array([np.dot(rxc, rng.permutation(ryc)) / denom for _ in range(Bp)])
         p = (np.count_nonzero(np.abs(perms) >= abs(r_obs) - 1e-12) + 1) / (Bp + 1)
-        pairs.append(dict(pair=f"{la} x {lb}", r=round(float(r_obs), 2), p_perm=round(float(p), 4)))
+        pairs.append(dict(pair=f"{la} x {lb}", r=round(float(r_obs), 2), p_perm=float(p)))
     ph = holm_adjust([q["p_perm"] for q in pairs])
     for q, h in zip(pairs, ph): q["p_holm"] = round(float(h), 3)
     pairs.sort(key=lambda q: q["p_perm"])

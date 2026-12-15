@@ -164,7 +164,7 @@ rates = pw / n_i[:, None]
 rng = np.random.default_rng(PAIR_SEED)
 Bp = 50_000
 pairs = []
-p_raw = []   # unrounded permutation p for Holm (the stored p_perm is rounded to 4 dp)
+p_raw = []   # retain permutation p before display rounding
 for (ja, la), (jb, lb) in combinations(enumerate(PATTERN_LABELS), 2):
     x, y = rates[:, ja], rates[:, jb]
     r_obs = stats.spearmanr(x, y)[0]
@@ -174,7 +174,7 @@ for (ja, la), (jb, lb) in combinations(enumerate(PATTERN_LABELS), 2):
     denom = np.sqrt((rxc**2).sum() * (ryc**2).sum())
     perms = np.array([np.dot(rxc, rng.permutation(ryc)) / denom for _ in range(Bp)])
     p = (np.count_nonzero(np.abs(perms) >= abs(r_obs) - 1e-12) + 1) / (Bp + 1)
-    pairs.append(dict(pair=f"{la} x {lb}", r=round(float(r_obs), 2), p_perm=round(float(p), 4)))
+    pairs.append(dict(pair=f"{la} x {lb}", r=round(float(r_obs), 2), p_perm=float(p)))
     p_raw.append(float(p))
 ph = holm(p_raw)
 for q, h in zip(pairs, ph): q["p_holm"] = round(float(h), 3)

@@ -56,6 +56,12 @@ def to_jsonable(o):
     return o
 
 
+def display_p(value):
+    if value is None:
+        return "NA"
+    return "<0.0001" if value < 0.0001 else f"{value:.4f}"
+
+
 def comparison_tables(ref, ext, ref_val, ext_val, sens, out_md):
     """Markdown + dict comparing reference (Fehring) and external summaries."""
     comp = {"reference": ref["dataset"] if "dataset" in ref else "fehring", "external": ext["dataset"]}
@@ -78,15 +84,16 @@ def comparison_tables(ref, ext, ref_val, ext_val, sens, out_md):
                   "| Pattern | Fehring μ (σ) | z | p | Holm | " + ext["dataset"] + " μ (σ) | z | p | Holm |", "|---|---|---|---|---|---|---|---|---|"]
         for j, l in enumerate(PATTERN_LABELS):
             r, e = ref[m], ext[m]
-            lines.append(f"| {l} | {r['mean'][j]} ({r['sd'][j]}) | {r['z'][j]:+.2f} | {r['p_two'][j]:.4f} | {r['holm'][j]:.3f} | "
-                         f"{e['mean'][j]} ({e['sd'][j]}) | {e['z'][j]:+.2f} | {e['p_two'][j]:.4f} | {e['holm'][j]:.3f} |")
+            lines.append(f"| {l} | {r['mean'][j]} ({r['sd'][j]}) | {r['z'][j]:+.2f} | {display_p(r['p_two'][j])} | {r['holm'][j]:.3f} | "
+                         f"{e['mean'][j]} ({e['sd'][j]}) | {e['z'][j]:+.2f} | {display_p(e['p_two'][j])} | {e['holm'][j]:.3f} |")
         comp[m] = {"fehring": {k: ref[m][k] for k in ["mean", "sd", "z", "p_two", "holm", "DM", "p_DM", "DM_split", "p_DM_split", "DM3", "p_DM3", "cond"]},
                    "external": {k: ext[m][k] for k in ["mean", "sd", "z", "p_two", "holm", "DM", "p_DM", "DM_split", "p_DM_split", "DM3", "p_DM3", "cond"]}}
     lines += ["", "## Joint tests\n", "| Null | Statistic | Fehring | " + ext["dataset"] + " |", "|---|---|---|---|"]
     for m in ["G", "iid", "W"]:
         for k, lab in [("DM", "5-pattern D_M"), ("p_DM", "5-pattern p"), ("DM_split", "split-batch D_M"), ("p_DM_split", "split-batch p"),
                        ("DM3", "3-pattern D_M (exploratory)"), ("p_DM3", "3-pattern p"), ("cond", "covariance condition number")]:
-            lines.append(f"| H_{m} | {lab} | {ref[m][k]} | {ext[m][k]} |")
+            fmt = display_p if k.startswith("p_") else str
+            lines.append(f"| H_{m} | {lab} | {fmt(ref[m][k])} | {fmt(ext[m][k])} |")
     if "loo" in ref and "loo" in ext:
         lines += ["", "## Leave-one-woman-out (H_W)\n", "| | Fehring | " + ext["dataset"] + " |", "|---|---|---|",
                   f"| joint p range | {ref['loo']['joint_p_min']}–{ref['loo']['joint_p_max']} | {ext['loo']['joint_p_min']}–{ext['loo']['joint_p_max']} |",
@@ -125,7 +132,7 @@ def comparison_tables(ref, ext, ref_val, ext_val, sens, out_md):
         rmap = {q["pair"]: q for q in ref.get("pairwise_rate_spearman", [])}
         for q in ext["pairwise_rate_spearman"]:
             r = rmap.get(q["pair"], {})
-            lines.append(f"| {q['pair']} | {r.get('r')} / {r.get('p_perm')} / {r.get('p_holm')} | {q['r']} / {q['p_perm']} / {q['p_holm']} |")
+            lines.append(f"| {q['pair']} | {r.get('r')} / {display_p(r.get('p_perm'))} / {r.get('p_holm')} | {q['r']} / {display_p(q['p_perm'])} / {q['p_holm']} |")
     with open(out_md, "w") as fh:
         fh.write("\n".join(lines) + "\n")
     return comp
