@@ -1,0 +1,9 @@
+# Core numerical stack: these exact versions (with Python 3.13.18) reproduced
+# results/summary.json bit for bit from the cached replicates on 2026-12-04.
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+# Plotting and notebook dependencies use minimum versions.
+matplotlib>=3.7
+jupyter>=1.0
+nbformat>=5.7
