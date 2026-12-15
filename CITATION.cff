@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+type: software
+title: >-
+  Reproduction code for Null-Model Choice for Rule-Defined Pattern Counts
+  in Clustered Longitudinal Sequences: Application to Jewish Halachic
+  Menstrual Anticipation Rules
+message: >-
+  If you use this software, please cite the version you used.
+  If you use either dataset, please also cite its original deposit
+  as described in the README.
+authors:
+  - family-names: Ross
+    given-names: Dvir
+    orcid: "https://orcid.org/0000-0001-8217-3359"
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/dvirross/null-model-choice-clustered-sequences"
+abstract: >-
+  Python scripts reproduce the analysis of five rule-defined patterns in
+  menstrual cycle sequences from the Marquette and Utah cohorts. The analysis
+  compares global permutation, independent sampling from the pooled distribution
+  and within-woman permutation. The workflow verifies the original inputs,
+  calculates conditional expectations, runs simulations and generates the
+  figures and notebooks. The datasets are distributed separately under
+  their own licences.
+keywords:
+  - reproducible research
+  - permutation tests
+  - exchangeability
+  - longitudinal data
+  - menstrual cycle
+  - run counts
