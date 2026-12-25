@@ -35,6 +35,9 @@ python scripts/directional_ordering.py
 python scripts/pairwise_hw.py
 python scripts/exact_means.py
 python scripts/lag_autocorr.py
+python scripts/oe_bounds.py
+python scripts/mean_centred_null.py
+python scripts/joint_p_batches.py
 python -I scripts/independent_check.py
 python scripts/strict_dilug.py
 python scripts/sample_descriptives.py
