@@ -35,7 +35,7 @@ against a reference loop implementation). Heavy Monte Carlo work is done by scri
 | `scripts/independent_check.py` | `results/independent_check.json` | re-implementation with no project imports (SI S8) |
 | `paper/figures/gen_consort_flow.py` | `fig2_consort_flow` | participant flow diagram (standalone) |
 
-Figures generated here: fig1, fig3, fig4, fig5, fig6, fig7, fig8, fig9, fig10, figA1.
+Figures generated here: fig1, fig3, fig4, fig5, fig6, fig7, fig8, fig9, fig9b, fig10, figA1.
 """)
 
 code(r"""
@@ -56,6 +56,11 @@ plt.rcParams.update({'figure.dpi': 150, 'font.family': 'serif', 'axes.spines.top
 FIG = '../paper/figures/'
 os.makedirs(FIG, exist_ok=True)
 fmtp = lambda p: f'{p:.3f}'                       # p-value labels with a leading zero (0.085, as in the text); kept outside $...$ (mathtext spaces '.')
+def panel_letters(axs):
+    # JRSS A / RSS notes for authors 2025: panels of a multi-panel figure labelled A, B, C in the upper-left corner
+    for letter, a in zip('ABCDEFGH', axs):
+        if hasattr(a, 'text2D'): a.text2D(0.0, 1.075, letter, transform=a.transAxes, fontsize=14, fontweight='bold', va='bottom', ha='left')   # 3D: beside the first title line, clear of the legend
+        else: a.text(-0.08, 1.03, letter, transform=a.transAxes, fontsize=14, fontweight='bold', va='bottom', ha='right')
 def save(name):
     plt.savefig(f'{FIG}{name}.pdf', bbox_inches='tight'); plt.savefig(f'{FIG}{name}.png', dpi=150, bbox_inches='tight')
     print(f'saved {name}')
@@ -100,7 +105,7 @@ sc = ax2.scatter(pw_stats['mean'], pw_stats['std'], c=pw_stats['count'], cmap='v
 fig.colorbar(sc, ax=ax2, shrink=0.8).set_label('Cycles per woman', fontsize=9)
 ax2.set_xlabel('Within-woman mean cycle length (days)'); ax2.set_ylabel('Within-woman SD (days)')
 ax2.set_title('Per-woman variability', fontweight='bold')
-plt.tight_layout(); save('fig1_cycle_distribution'); plt.show()
+panel_letters(axes); plt.tight_layout(); save('fig1_cycle_distribution'); plt.show()
 """)
 code(r"""
 # figA1_heaping_diagnostic: frequency of each interval value H, highlighting round-number cycle lengths
@@ -208,20 +213,21 @@ for j, label in enumerate(PATTERN_LABELS):
         mu = arr[:, j].mean()
         tail = xs >= o if o >= mu else xs <= o          # tail on the observed side (the smaller tail)
         off = -0.2 if k == 0 else 0.2
-        ax.bar(xs + off, pmf, width=0.4, color=color, alpha=0.55, edgecolor='none')
-        ax.bar(xs[tail] + off, pmf[tail], width=0.4, color=color, alpha=1.0, edgecolor='none')
+        hatch = None if k == 0 else '////'   # H_iid hatched so the two nulls stay apart in greyscale print
+        ax.bar(xs + off, pmf, width=0.4, color=color, alpha=0.55, edgecolor='white', linewidth=0, hatch=hatch)
+        ax.bar(xs[tail] + off, pmf[tail], width=0.4, color=color, alpha=1.0, edgecolor='white', linewidth=0, hatch=hatch)
         p2 = two_sided_p(arr[:, j], o)
         ax.text(0.97, 0.97 - 0.08*k, f'$p_{{\\mathrm{{{nm}}}}}$ = {fmtp(p2)}' if p2 >= .001 else f'$p_{{\\mathrm{{{nm}}}}}$ < 0.001',
                 transform=ax.transAxes, ha='right', va='top', fontsize=9, color=color)
     ax.axvline(o, color=C_OBS, lw=2.2, ls='--')
     ax.set_title(label, fontweight='bold'); ax.set_xlabel('Count'); ax.set_ylabel('Proportion of replicates')
-leg = [Line2D([0], [0], color=C_PERM, lw=6, alpha=0.6, label='Global permutation null ($H_G$)'),
-       Line2D([0], [0], color=C_MULTI, lw=6, alpha=0.6, label='Multinomial null ($H_{iid}$)'),
+leg = [Patch(facecolor=C_PERM, alpha=0.6, edgecolor='white', label='Global permutation null ($H_G$)'),
+       Patch(facecolor=C_MULTI, alpha=0.6, edgecolor='white', hatch='////', label='Multinomial null ($H_{iid}$, hatched)'),
        Line2D([0], [0], color=C_OBS, lw=2.2, ls='--', label='Observed count'),
-       Line2D([0], [0], color='#555', lw=6, label='Tail at/beyond observed (saturated bars)')]
+       Patch(facecolor='#555', label='Tail at/beyond observed (darker bars)')]
 axes[5].legend(handles=leg, loc='center', fontsize=10, frameon=False); axes[5].axis('off')
 fig.suptitle('Empirical null distributions (PMF) vs observed counts; two-sided Monte Carlo $p$-values', fontsize=13)
-plt.tight_layout(); save('fig3_null_distributions'); plt.show()
+panel_letters(axes[:5]); plt.tight_layout(); save('fig3_null_distributions'); plt.show()
 """)
 code(r"""
 # fig4_zscores
@@ -289,7 +295,7 @@ for ax, (name, title) in zip(axes, [('H_G', 'Global permutation ($H_G$)'), ('H_i
     ax.set_title(f"{title}\n$D_M = {d['DM']:.2f}$, {p_str}", fontsize=10, fontweight='bold')
     ax.set_xlabel('$D_M$ (Mahalanobis distance)'); ax.set_ylabel('Density')
 fig.suptitle('Null distributions of the 5-pattern Mahalanobis distance; dashed = observed', fontsize=11)
-save('fig7_dm_nulldist'); plt.show()
+panel_letters(axes); save('fig7_dm_nulldist'); plt.show()
 """)
 code(r"""
 # fig6_stratified_comparison: all three nulls per pattern (KDE for visual comparison only) + H_W two-sided p
@@ -310,7 +316,7 @@ axes[5].legend(handles=leg, loc='center', fontsize=11, frameon=False); axes[5].a
 fig.suptitle(f"Null distributions under $H_G$, $H_{{iid}}$, $H_W$ vs observed counts\n"
              f"Joint $D_M$: $H_G$ {joint['H_G']['DM']:.2f} ($p$ < 0.001) | $H_W$ {joint['H_W']['DM']:.2f} ($p$ = {fmtp(joint['H_W']['p'])}); "
              f"$H_W$ two-sided marginal $p$ per panel", fontsize=11)
-plt.tight_layout(); save('fig6_stratified_comparison'); plt.show()
+panel_letters(axes[:5]); plt.tight_layout(); save('fig6_stratified_comparison'); plt.show()
 """)
 
 md(r"""
@@ -528,7 +534,34 @@ panel(ax3, hw_arr, 'Within-woman ($H_W$)', 'Oranges', C_STRAT, np.array([-16., -
 fig.suptitle('Five-pattern count vectors under three null models: null clouds vs observed vector\n'
              '(Haflaga, Week-Dilug, Dilug-in-Dilug on the axes; Dilug as point size; Week as point shade. '
              '$D_M$ and $p$ refer to the exploratory 3-axis subspace test)', fontsize=12, fontweight='bold', y=0.985)
-save('fig9_joint_3panels'); plt.show()
+panel_letters([ax1, ax2, ax3]); save('fig9_joint_3panels'); plt.show()
+""")
+code(r"""
+# fig9b_joint_2panels (main text since 2026-12-22): panels A (H_G) and C (H_W) of fig9, same replicates and the same
+# 3,000 points; the H_iid panel stays in fig9 (supporting materials). One row at text width: the per-panel legends are
+# replaced by one shared legend below the panels (null means, D_E and the Dilug size range are given in the caption).
+import matplotlib.text as mtext
+rng = np.random.default_rng(42)
+fig = plt.figure(figsize=(13, 6.0))
+axA = fig.add_subplot(1, 2, 1, projection='3d'); axB = fig.add_subplot(1, 2, 2, projection='3d')
+fig.subplots_adjust(top=0.95, bottom=0.04, left=0.0, right=0.94, wspace=0.10)
+panel(axA, perm_arr, 'Global permutation ($H_G$)', 'Blues', C_PERM, np.array([-2., -6., 10.]))
+rng.choice(len(multi_arr), NS, replace=False)   # the H_iid draw of fig9, so the H_W points are those of fig9 C
+panel(axB, hw_arr, 'Within-woman ($H_W$)', 'Oranges', C_STRAT, np.array([-6., -7., 7.]))
+for a in (axA, axB): a.get_legend().remove()
+for t in fig.findobj(mtext.Text): t.set_fontsize(t.get_fontsize()*1.6)
+for L, a in zip('AB', (axA, axB)):             # panel letter (RSS notes) in the upper-left corner, on the title line
+    t = a.get_title().split('\n')[0].replace('Global permutation ', '').replace('Within-woman ', '').replace('(', '').replace(')', ''); a.set_title('')
+    a.set_title("      " + t, loc='left', fontsize=15, fontweight='normal', pad=4)   # exploratory p not in bold
+    a.text2D(0.0, 1.0, L, transform=a.transAxes, fontsize=15, fontweight='bold', va='bottom', ha='left')
+for cb in fig.axes[2:]:                         # colour bars: clear of the Dilug-in-Dilug axis label
+    p = cb.get_position(); cb.set_position([p.x0 + 0.05, p.y0, p.width, p.height])
+fig.legend(handles=[Line2D([0], [0], marker='o', ls='', color='0.55', alpha=0.5, markersize=9, label='Null replicate (3,000 of 50,000)'),
+                    Line2D([0], [0], marker='o', ls='', color=C_PERM, markeredgecolor='white', markersize=13, label='Null mean'),
+                    Line2D([0], [0], color=C_OBS, ls='--', lw=2, label='Displacement'),
+                    Line2D([0], [0], marker='o', ls='', color='0.6', markeredgecolor='black', markeredgewidth=1.6, markersize=10, label='Observed (26, 18, 27)')],
+           loc='lower center', ncol=4, fontsize=14, frameon=False, bbox_to_anchor=(0.5, 0.0))
+save('fig9b_joint_2panels'); plt.show()
 """)
 
 md(r"""
@@ -582,7 +615,7 @@ if os.path.exists(SV):
     axes[0].set_ylabel('Rejection rate at $\\alpha = 0.05$'); axes[0].set_title('Within-woman AR(1) alternatives', fontweight='bold')
     axes[1].set_title('Exact-repetition (persistence) alternatives', fontweight='bold'); axes[1].legend(fontsize=8, loc='center right')
     fig.suptitle('Power of the $H_W$ tests against within-woman temporal-dependence alternatives (leftmost point of each panel is a size check)', fontsize=10)
-    plt.tight_layout(); save('fig10_power'); plt.show()
+    panel_letters(axes); plt.tight_layout(); save('fig10_power'); plt.show()
 else:
     print('results/sim_validation.npz not found — run scripts/sim_validation.py')
 """)

@@ -10,7 +10,17 @@ This source-only distribution builds the Marquette analysis and Utah replication
 
 ## Citation
 
-The version submitted to *Biometrical Journal* (release `v1.0-bj-submission`) is archived at Zenodo: [10.5281/zenodo.25255224](https://doi.org/10.5281/zenodo.25255224). Cite that version when you use the code; the concept DOI [10.5281/zenodo.25255223](https://doi.org/10.5281/zenodo.25255223) always resolves to the latest version.
+Release `v1.1.0` is the version that accompanies the submission to the *Journal of the Royal Statistical Society, Series A*. Zenodo archives each release; cite the version you used. The concept DOI [10.5281/zenodo.25255223](https://doi.org/10.5281/zenodo.25255223) always resolves to the latest version. The earlier release `v1.0-bj-submission` is archived at [10.5281/zenodo.25255224](https://doi.org/10.5281/zenodo.25255224).
+
+Version 1.1.0 adds three post hoc analyses and updates the figures to the journal's style:
+
+| Script | Output | Reported in |
+|---|---|---|
+| `scripts/oe_bounds.py` | `results/oe_bounds.json` | observed-to-expected ratios with null ranges (Table 3) and the upper bound on the persistence parameter (Section 4.5) |
+| `scripts/mean_centred_null.py` | `results/mean_centred_null.json` | share of the heterogeneity gap explained by each woman's typical length (Section 5.1) |
+| `scripts/joint_p_batches.py` | `results/joint_p_batches.json` | Monte Carlo variability of the joint within-woman p-value (Section 3.4) |
+
+The figure builder now labels panels A, B, C, hatches the multinomial null for greyscale print and draws Figure 5 (`fig9b_joint_2panels`). No counting rule, null generator or test statistic changed.
 
 ## Code and data licences
 
@@ -84,10 +94,11 @@ The workflow writes both per-woman summaries to `results/per_woman_hw.json` and 
 
 | Article | Generated file  | Article | Generated file |
 |---|---|---|---|
-| Figure 1 | `fig1_cycle_distribution` | Figure 7 | `fig10_power` |
-| Figure 2 | `fig2_consort_flow` | Figure S1 | `fig8_chisq_heatmap` |
-| Figure 3 | `fig3_null_distributions` | Figure S2 | `figE2_null_distributions` |
-| Figure 4 | `fig6_stratified_comparison` | Figure S3 | `figE5_comparison_z` |
-| Figure 5 | `fig7_dm_nulldist` | Figure S4 | `fig5_cdfs` |
-| Figure 6 | `fig9_joint_3panels` | Figure S5 | `fig4_zscores` |
-| | | Figure S6 | `figA1_heaping_diagnostic` |
+| Figure 1 | `fig1_cycle_distribution` | Figure S1 | `fig8_chisq_heatmap` |
+| Figure 2 | `fig3_null_distributions` | Figure S2 | `figE2_null_distributions` |
+| Figure 3 | `fig6_stratified_comparison` | Figure S3 | `figE5_comparison_z` |
+| Figure 4 | `fig7_dm_nulldist` | Figure S4 | `fig5_cdfs` |
+| Figure 5 | `fig9b_joint_2panels` | Figure S5 | `fig4_zscores` |
+| Figure 6 | `fig10_power` | Figure S6 | `figA1_heaping_diagnostic` |
+| | | Figure S7 | `fig2_consort_flow` |
+| | | Figure S8 | `fig9_joint_3panels` |
